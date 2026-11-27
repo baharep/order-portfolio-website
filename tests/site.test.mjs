@@ -11,7 +11,8 @@ test("home is one screen with the headline, one button to the form, and the foot
   assert.match(home, /A website that <em[^>]*>looks like you\.<\/em>/);
   assert.match(home, /وب‌سایتی که <em[^>]*>شبیه شماست\.<\/em>/);
   assert.match(home, /class="button-lime cta[^"]*" href="\/order"/);
-  assert.ok(home.includes("وب‌سایت خودتان را بسازید"));
+  assert.ok(home.includes("وب‌سایت پورتفولیوی خودتان را بسازید"));
+  assert.ok(home.includes("Build your portfolio website"));
 });
 
 test("both pages share the footer links and credit", () => {

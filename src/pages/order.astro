@@ -89,7 +89,14 @@ const ui = {
                   {field.options.map((option) => (
                     <label class="chip">
                       <input type={field.type} name={field.id} value={option.value} id={`${field.id}-${option.value}`} />
-                      <span><T t={option} /></span>
+                      <span class="chip-text">
+                        <T t={option} />
+                        {option.example && (
+                          <small class="chip-note">
+                            <T t={{ en: "like:", fa: "مثلاً:" }} /> <bdi dir="ltr">{option.example}</bdi>
+                          </small>
+                        )}
+                      </span>
                     </label>
                   ))}
                 </div>
@@ -452,6 +459,18 @@ const ui = {
     background: var(--bg);
     cursor: pointer;
     font-size: 0.86rem;
+  }
+
+  /* Option with a small example line under it (e.g. the vercel.app domain). */
+  .chip-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+  }
+
+  .chip-note {
+    font-size: 0.72rem;
+    opacity: 0.75;
   }
 
   .chip:has(input:checked) {

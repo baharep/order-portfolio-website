@@ -2,7 +2,8 @@
 // Add, remove or reorder questions here; the /order page renders them and builds the summary from them.
 
 type Text = { en: string; fa: string };
-type Option = Text & { value: string };
+// example: an optional web address shown small under the option as "like: …".
+type Option = Text & { value: string; example?: string };
 
 export type Field =
   | (Text & { id: string; type: "text" | "email" | "tel" | "url" | "textarea"; required?: boolean; hint?: Text })
@@ -17,7 +18,7 @@ export interface Step extends Text {
   fields: Field[];
 }
 
-const opt = (value: string, en: string, fa: string): Option => ({ value, en, fa });
+const opt = (value: string, en: string, fa: string, example?: string): Option => ({ value, en, fa, example });
 
 export const telegramUsername = "baharep92";
 
@@ -215,7 +216,7 @@ export const orderSteps: Step[] = [
         options: [
           opt("have", "I have one", "دارم"),
           opt("need", "I need help getting one", "برای گرفتنش کمک می‌خواهم"),
-          opt("free", "A free address is fine for now", "فعلاً آدرس رایگان کافی است"),
+          opt("vercel", "vercel.app domain", "دامنه‌ی vercel.app", "baharemampour.vercel.app"),
         ],
       },
       { id: "deadline", type: "text", en: "When do you need it?", fa: "تا چه زمانی لازم دارید؟" },
