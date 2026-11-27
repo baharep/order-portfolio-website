@@ -1,0 +1,129 @@
+/* Order portfolio website: dark + lime, digital feel.
+   Layout: one centered column per page with a faint grid behind it. */
+:root {
+  color-scheme: dark;
+  --bg: #0b100d;
+  --surface: #121a15;
+  --surface-2: #172019;
+  --line: #243129;
+  --ink: #eef6ea;
+  --ink-soft: #b4c4b8;
+  --muted: #9db0a2;
+  --lime: #c8f53a;
+  --lime-soft: #c8f53a33;
+  --error: #ff8a7a;
+  --serif: "Fraunces Variable", Georgia, serif;
+  --sans: "Manrope Variable", "Segoe UI", Arial, sans-serif;
+  --fa: "Vazirmatn Variable", Tahoma, sans-serif;
+  --mono: ui-monospace, Consolas, "Courier New", monospace;
+  --page-gutter: max(16px, 5vw);
+  --radius: 1.1rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background:
+    linear-gradient(to right, #ffffff08 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(to bottom, #ffffff08 1px, transparent 1px) 0 0 / 44px 44px,
+    var(--bg);
+  font-family: var(--sans);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-lang="fa"] body,
+html[data-lang="fa"] :is(button, input, textarea, h1, h2, legend) {
+  font-family: var(--fa);
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: var(--bg);
+  background: var(--lime);
+}
+
+/* Bilingual text: both languages are in the page; only the active one shows. */
+html[data-lang="en"] .fa,
+html[data-lang="fa"] .en,
+html:not([data-lang]) .fa {
+  display: none;
+}
+
+/* Signature logo (outlined SVG), shown light on the dark background. */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--ink);
+  text-decoration: none;
+  direction: ltr;
+}
+
+.brand-signature {
+  display: block;
+  width: auto;
+  height: 2.4rem;
+  filter: brightness(0) invert(1);
+}
+
+.brand-surname {
+  padding-top: 0.55rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+/* The main lime button. */
+.button-lime {
+  display: inline-flex;
+  min-height: 3.2rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem 1.8rem;
+  border: 0;
+  border-radius: 999px;
+  color: var(--bg);
+  background: var(--lime);
+  box-shadow: 0 0 0 5px var(--lime-soft);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.button-lime:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 7px var(--lime-soft), 0 1rem 2.5rem #c8f53a40;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

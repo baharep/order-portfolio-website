@@ -1,0 +1,600 @@
+---
+import Layout from "../layouts/Layout.astro";
+import BilingualHeader from "../components/BilingualHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import T from "../components/T.astro";
+import { orderSteps, telegramUsername } from "../data/order-form";
+
+const telegramUrl = `https://t.me/${telegramUsername}`;
+const ui = {
+  title: { en: "Order your portfolio website", fa: "سفارش وب‌سایت پورتفولیو" },
+  intro: {
+    en: "Answer these questions so I can design a website that fits you: your content, colors, fonts and the sections you need. It takes about 10 minutes, and only your name and a way to reach you are required.",
+    fa: "به این سؤال‌ها پاسخ دهید تا بتوانم وب‌سایتی متناسب با شما طراحی کنم: محتوا، رنگ‌ها، فونت‌ها و بخش‌هایی که لازم دارید. حدود ۱۰ دقیقه طول می‌کشد و فقط نام و راه ارتباطی الزامی است.",
+  },
+  how: [
+    { en: "Fill in the form", fa: "فرم را پر کنید" },
+    { en: "Send the summary and your photos to me on Telegram", fa: "خلاصه و عکس‌هایتان را در تلگرام برایم بفرستید" },
+    { en: "I reply with a design proposal", fa: "با یک پیشنهاد طراحی پاسخ می‌دهم" },
+  ],
+  required: { en: "Required", fa: "الزامی" },
+  main: { en: "Main color", fa: "رنگ اصلی" },
+  accent: { en: "Accent color", fa: "رنگ تأکیدی" },
+  useCustom: { en: "Use these colors", fa: "از این رنگ‌ها استفاده شود" },
+  sample: { en: "Your Name", fa: "نام شما" },
+  build: { en: "Create my summary", fa: "ساخت خلاصهٔ پاسخ‌ها" },
+  missing: { en: "Please fill in your name and a way to reach you.", fa: "لطفاً نام و راه ارتباطی خود را وارد کنید." },
+  summaryTitle: { en: "Your summary", fa: "خلاصهٔ پاسخ‌های شما" },
+  summaryHelp: {
+    en: "Copy this text and send it to me on Telegram, together with the photos and files you ticked.",
+    fa: "این متن را کپی کنید و همراه با عکس‌ها و فایل‌هایی که علامت زدید در تلگرام برایم بفرستید.",
+  },
+  send: { en: "Copy and open Telegram", fa: "کپی و باز کردن تلگرام" },
+  copied: { en: "Copied. Paste it in the Telegram chat.", fa: "کپی شد. آن را در چت تلگرام بچسبانید." },
+  copyFailed: { en: "Copying was blocked. Select the text above and copy it yourself.", fa: "کپی انجام نشد. متن بالا را انتخاب و کپی کنید." },
+  telegram: { en: "Telegram:", fa: "تلگرام:" },
+};
+---
+
+<Layout
+  title="Order a portfolio website | Bahar Emampour"
+  description="Tell Bahar Emampour about yourself, your colors, fonts and content to order a personal portfolio website."
+  path="/order"
+>
+  <div class="order" id="order">
+    <BilingualHeader />
+
+    <section class="order-hero">
+      <h1><T t={ui.title} /></h1>
+      <p><T t={ui.intro} /></p>
+      <ol class="order-how">
+        {ui.how.map((item) => <li><T t={item} /></li>)}
+      </ol>
+    </section>
+
+    <form id="order-form" novalidate>
+      {orderSteps.map((step, index) => (
+        <fieldset class="order-step" id={`step-${step.id}`}>
+          <legend>
+            <span class="step-number">{index + 1}</span>
+            <T t={step} />
+          </legend>
+          {step.intro && <p class="step-intro"><T t={step.intro} /></p>}
+
+          {step.fields.map((field) => (
+            <div class="field" data-field={field.id} data-type={field.type}>
+              {["text", "email", "tel", "url", "textarea"].includes(field.type) ? (
+                <label class="field-label" for={field.id}>
+                  <T t={field} />
+                  {"required" in field && field.required && <em class="req"><T t={ui.required} /></em>}
+                </label>
+              ) : (
+                <p class="field-label" id={`${field.id}-label`}><T t={field} /></p>
+              )}
+              {"hint" in field && field.hint && <p class="hint"><T t={field.hint} /></p>}
+
+              {field.type === "textarea" && <textarea id={field.id} name={field.id} rows="3"></textarea>}
+              {(field.type === "text" || field.type === "email" || field.type === "tel" || field.type === "url") && (
+                <input
+                  id={field.id}
+                  name={field.id}
+                  type={field.type}
+                  required={"required" in field && field.required}
+                  autocomplete={field.id === "name" ? "name" : "off"}
+                />
+              )}
+
+              {(field.type === "radio" || field.type === "checkbox") && (
+                <div class="choices" role="group" aria-labelledby={`${field.id}-label`}>
+                  {field.options.map((option) => (
+                    <label class="chip">
+                      <input type={field.type} name={field.id} value={option.value} id={`${field.id}-${option.value}`} />
+                      <span><T t={option} /></span>
+                    </label>
+                  ))}
+                </div>
+              )}
+
+              {field.type === "palette" && (
+                <div class="palettes" role="radiogroup" aria-labelledby={`${field.id}-label`}>
+                  {field.options.map((option) => (
+                    <label class="palette">
+                      <input type="radio" name={field.id} value={option.value} id={`${field.id}-${option.value}`} />
+                      <span class="swatches" aria-hidden="true">
+                        {option.colors.map((color) => <span style={`background:${color}`}></span>)}
+                      </span>
+                      <span class="palette-name"><T t={option} /></span>
+                    </label>
+                  ))}
+                </div>
+              )}
+
+              {field.type === "font" && (
+                <div class="fonts" role="radiogroup" aria-labelledby={`${field.id}-label`}>
+                  {field.options.map((option) => (
+                    <label class="font-option">
+                      <input type="radio" name={field.id} value={option.value} id={`${field.id}-${option.value}`} />
+                      <span class="font-sample" style={`font-family:${option.family}`}>{ui.sample.en}</span>
+                      <span class="font-name"><T t={option} /></span>
+                    </label>
+                  ))}
+                </div>
+              )}
+
+              {field.type === "colors" && (
+                <div class="custom-colors">
+                  <label><input type="color" id="color-main" value="#15648a" /> <T t={ui.main} /></label>
+                  <label><input type="color" id="color-accent" value="#c8f53a" /> <T t={ui.accent} /></label>
+                  <label class="chip"><input type="checkbox" id="use-custom" /> <span><T t={ui.useCustom} /></span></label>
+                </div>
+              )}
+            </div>
+          ))}
+        </fieldset>
+      ))}
+
+      <div class="order-submit">
+        <p class="form-error" id="form-error" role="alert" hidden><T t={ui.missing} /></p>
+        <button class="button-lime" type="submit"><T t={ui.build} /></button>
+      </div>
+    </form>
+
+    <section class="order-summary" id="order-summary" hidden aria-labelledby="summary-title">
+      <h2 id="summary-title"><T t={ui.summaryTitle} /></h2>
+      <p><T t={ui.summaryHelp} /></p>
+      <textarea id="summary-text" rows="14" readonly aria-labelledby="summary-title"></textarea>
+      <div class="summary-actions">
+        <a class="button-lime" id="send-telegram" href={telegramUrl} target="_blank" rel="noopener"><T t={ui.send} /></a>
+        <span class="telegram-handle"><T t={ui.telegram} /> <span dir="ltr">@{telegramUsername}</span></span>
+      </div>
+      <p class="copy-status" id="copy-status" role="status"></p>
+      <template id="msg-copied"><T t={ui.copied} /></template>
+      <template id="msg-copy-failed"><T t={ui.copyFailed} /></template>
+    </section>
+
+    <SiteFooter />
+  </div>
+</Layout>
+
+<script>
+  const root = document.documentElement;
+  const form = document.querySelector<HTMLFormElement>("#order-form")!;
+  const summary = document.querySelector<HTMLElement>("#order-summary")!;
+  const summaryText = document.querySelector<HTMLTextAreaElement>("#summary-text")!;
+  const status = document.querySelector<HTMLElement>("#copy-status")!;
+  const error = document.querySelector<HTMLElement>("#form-error")!;
+  const DRAFT_KEY = "order-draft";
+
+  type Lang = "en" | "fa";
+  const lang = (): Lang => (root.dataset.lang === "fa" ? "fa" : "en");
+  // Text of a bilingual <T> element in the active language.
+  const say = (el: ParentNode | null) => el?.querySelector(`.${lang()}`)?.textContent?.trim() ?? "";
+
+  // Rewrite an open summary in the newly chosen language.
+  document.addEventListener("langchange", () => {
+    if (!summary.hidden) summaryText.value = buildSummary();
+  });
+
+  function fieldAnswer(field: HTMLElement): string {
+    const type = field.dataset.type;
+    if (type === "colors") {
+      const use = form.querySelector<HTMLInputElement>("#use-custom")!.checked;
+      if (!use) return "";
+      const main = form.querySelector<HTMLInputElement>("#color-main")!.value;
+      const accent = form.querySelector<HTMLInputElement>("#color-accent")!.value;
+      return `${main} / ${accent}`;
+    }
+    const checked = [...field.querySelectorAll<HTMLInputElement>("input:checked")];
+    if (checked.length) return checked.map((input) => say(input.closest("label"))).join(lang() === "fa" ? "، " : ", ");
+    const input = field.querySelector<HTMLInputElement | HTMLTextAreaElement>("input:not([type=radio]):not([type=checkbox]), textarea");
+    return input?.value.trim() ?? "";
+  }
+
+  function buildSummary(): string {
+    const lines = [say(document.querySelector(".order-hero h1")), ""];
+    for (const step of form.querySelectorAll<HTMLFieldSetElement>(".order-step")) {
+      const answers = [...step.querySelectorAll<HTMLElement>("[data-field]")]
+        .map((field) => [say(field.querySelector(".field-label")), fieldAnswer(field)])
+        .filter(([, answer]) => answer);
+      if (!answers.length) continue;
+      lines.push(`■ ${say(step.querySelector("legend"))}`);
+      for (const [label, answer] of answers) lines.push(`• ${label}${/[?؟]$/.test(label) ? "" : ":"} ${answer}`);
+      lines.push("");
+    }
+    return lines.join("\n").trim();
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const missing = [...form.querySelectorAll<HTMLInputElement>("input[required]")].filter((i) => !i.value.trim());
+    error.hidden = missing.length === 0;
+    for (const input of form.querySelectorAll<HTMLInputElement>("input[required]")) {
+      input.setAttribute("aria-invalid", String(missing.includes(input)));
+    }
+    if (missing.length) {
+      missing[0].focus();
+      return;
+    }
+    summaryText.value = buildSummary();
+    summary.hidden = false;
+    status.textContent = "";
+    summary.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  // Copy on the same click that opens Telegram; the link still opens even if copying is refused.
+  document.querySelector("#send-telegram")!.addEventListener("click", () => {
+    const show = (id: string) => (status.textContent = say(document.querySelector<HTMLTemplateElement>(id)!.content));
+    const failed = () => {
+      show("#msg-copy-failed");
+      summaryText.select();
+    };
+    if (!navigator.clipboard) return failed();
+    navigator.clipboard.writeText(summaryText.value).then(() => show("#msg-copied"), failed);
+  });
+
+  // Keep an unsent draft in this browser so a closed tab does not lose the answers.
+  function saveDraft() {
+    const data: Record<string, string | string[] | boolean> = {};
+    for (const el of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")) {
+      if (el instanceof HTMLInputElement && (el.type === "radio" || el.type === "checkbox")) {
+        if (el.id === "use-custom") data[el.id] = el.checked;
+        else if (el.checked) data[el.name] = [...((data[el.name] as string[]) ?? []), el.value];
+      } else if (el.id) data[el.id] = el.value;
+    }
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); } catch {}
+  }
+
+  function loadDraft() {
+    let data: Record<string, unknown> = {};
+    try { data = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "{}"); } catch {}
+    for (const el of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")) {
+      if (el instanceof HTMLInputElement && el.id === "use-custom") el.checked = data[el.id] === true;
+      else if (el instanceof HTMLInputElement && (el.type === "radio" || el.type === "checkbox")) {
+        el.checked = Array.isArray(data[el.name]) && (data[el.name] as string[]).includes(el.value);
+      } else if (typeof data[el.id] === "string") el.value = data[el.id] as string;
+    }
+  }
+
+  form.addEventListener("input", saveDraft);
+  form.addEventListener("change", saveDraft);
+  loadDraft();
+</script>
+
+<style>
+  .order {
+    max-width: 52rem;
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+  }
+
+  .order :global(.site-footer) {
+    margin-top: 3rem;
+  }
+
+  .order-hero {
+    padding-block: 1.5rem 2rem;
+  }
+
+  .order-hero h1 {
+    margin: 0 0 0.9rem;
+    font-family: var(--serif);
+    font-size: clamp(2.1rem, 6vw, 3.4rem);
+    font-weight: 400;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  html[data-lang="fa"] .order-hero h1,
+  html[data-lang="fa"] .order-step legend,
+  html[data-lang="fa"] .order-summary h2 {
+    font-weight: 700;
+  }
+
+  .order-hero > p {
+    max-width: 40rem;
+    margin: 0;
+    color: var(--ink-soft);
+    line-height: 1.8;
+  }
+
+  .order-how {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.75rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: how;
+  }
+
+  .order-how li {
+    display: flex;
+    gap: 0.65rem;
+    align-items: baseline;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    font-size: 0.88rem;
+    font-weight: 600;
+    counter-increment: how;
+  }
+
+  .order-how li::before {
+    flex: 0 0 auto;
+    color: var(--lime);
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    content: counter(how);
+  }
+
+  form {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .order-step {
+    display: grid;
+    gap: 1.4rem;
+    min-width: 0;
+    margin: 0;
+    padding: 1.4rem clamp(1rem, 3vw, 1.75rem) 1.6rem;
+    border: 1px solid var(--line);
+    border-radius: 1.4rem;
+    background: var(--surface);
+  }
+
+  .order-step legend {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    float: left;
+    width: 100%;
+    padding: 0;
+    font-family: var(--serif);
+    font-size: 1.45rem;
+  }
+
+  html[dir="rtl"] .order-step legend {
+    float: right;
+  }
+
+  .step-number {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--lime);
+    color: var(--bg);
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+
+  .step-intro,
+  .hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .field-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  .req {
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    color: var(--lime);
+    background: var(--surface-2);
+    font-size: 0.7rem;
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  .field input:not([type="radio"], [type="checkbox"], [type="color"]),
+  .field textarea,
+  #summary-text {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    color: var(--ink);
+    background: var(--bg);
+    font: inherit;
+    font-size: 0.95rem;
+  }
+
+  .field textarea {
+    resize: vertical;
+  }
+
+  .field input:focus-visible,
+  .field textarea:focus-visible,
+  .chip:has(input:focus-visible),
+  .palette:has(input:focus-visible),
+  .font-option:has(input:focus-visible) {
+    outline: 3px solid var(--lime);
+    outline-offset: 2px;
+  }
+
+  .field input[aria-invalid="true"] {
+    border-color: var(--error);
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg);
+    cursor: pointer;
+    font-size: 0.86rem;
+  }
+
+  .chip:has(input:checked) {
+    border-color: var(--lime);
+    color: var(--bg);
+    background: var(--lime);
+  }
+
+  .chip input,
+  .palette input,
+  .font-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .palettes,
+  .fonts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 40%), 1fr));
+    gap: 0.75rem;
+  }
+
+  .palette,
+  .font-option {
+    position: relative;
+    display: grid;
+    gap: 0.55rem;
+    padding: 0.75rem;
+    border: 2px solid var(--line);
+    border-radius: 1rem;
+    background: var(--bg);
+    cursor: pointer;
+  }
+
+  .palette:has(input:checked),
+  .font-option:has(input:checked) {
+    border-color: var(--lime);
+    box-shadow: 0 0 0 3px var(--lime);
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: 3rem;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+  }
+
+  .palette-name,
+  .font-name {
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .font-sample {
+    direction: ltr;
+    font-size: 1.6rem;
+    line-height: 1.2;
+  }
+
+  .custom-colors {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem 1.25rem;
+    font-size: 0.88rem;
+  }
+
+  .custom-colors > label:not(.chip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .custom-colors input[type="color"] {
+    width: 2.6rem;
+    height: 2.2rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: none;
+  }
+
+  .order-submit {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+  }
+
+  .form-error {
+    margin: 0;
+    color: var(--error);
+    font-weight: 600;
+  }
+
+  .order-summary {
+    display: grid;
+    gap: 0.9rem;
+    margin-top: 2rem;
+    padding: 1.4rem clamp(1rem, 3vw, 1.75rem);
+    border-radius: 1.4rem;
+    background: var(--surface-2);
+  }
+
+  .order-summary[hidden] {
+    display: none;
+  }
+
+  .order-summary h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 1.8rem;
+  }
+
+  .order-summary p {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  #summary-text {
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .summary-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .telegram-handle {
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    user-select: all;
+  }
+
+  .copy-status {
+    min-height: 1.4em;
+    font-weight: 600;
+  }
+
+</style>

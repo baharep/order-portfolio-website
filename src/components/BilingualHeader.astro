@@ -1,0 +1,69 @@
+---
+// Top bar: logo + EN/فارسی switch. Pages render text with <T>; this sets html[data-lang] and dir,
+// remembers the choice, and fires a "langchange" event for pages that build text in script.
+---
+
+<header class="top">
+  <a class="brand" href="/" aria-label="Bahar Emampour, home">
+    <img class="brand-signature" src="/images/bahar-signature.svg" alt="" width="247" height="75" />
+    <span class="brand-surname">Emampour</span>
+  </a>
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-set-lang="fa" aria-pressed="false" lang="fa">فارسی</button>
+  </div>
+</header>
+
+<script>
+  const root = document.documentElement;
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-set-lang]")];
+
+  function setLang(next: "en" | "fa") {
+    root.dataset.lang = next;
+    root.lang = next;
+    root.dir = next === "fa" ? "rtl" : "ltr";
+    for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.setLang === next));
+    try { localStorage.setItem("site-lang", next); } catch {}
+    document.dispatchEvent(new CustomEvent("langchange", { detail: next }));
+  }
+
+  for (const b of buttons) b.addEventListener("click", () => setLang(b.dataset.setLang === "fa" ? "fa" : "en"));
+
+  let saved: string | null = null;
+  try { saved = localStorage.getItem("site-lang"); } catch {}
+  setLang(saved === "fa" || (!saved && navigator.language.startsWith("fa")) ? "fa" : "en");
+</script>
+
+<style>
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.25rem;
+  }
+
+  .lang-switch {
+    display: flex;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+
+  button {
+    padding: 0.35rem 0.85rem;
+    border: 0;
+    border-radius: 999px;
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  button[aria-pressed="true"] {
+    color: var(--bg);
+    background: var(--lime);
+  }
+</style>
