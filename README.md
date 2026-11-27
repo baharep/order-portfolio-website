@@ -30,4 +30,4 @@ npm test        # production build + tests
 
 ## Deployment
 
-Static Astro site. Import the GitHub repository in Vercel with the Astro preset; no environment variables are needed. Once Vercel assigns the address, set `site` in `astro.config.mjs` so pages get canonical links, and update the portfolio's footer link to point here.
+Static Astro site. Import the GitHub repository in Vercel with the Astro preset; no environment variables are needed. Live at [order-portfolio-website.vercel.app](https://order-portfolio-website.vercel.app) (`site` in `astro.config.mjs`). The portfolio footer links here.
